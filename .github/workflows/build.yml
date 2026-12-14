@@ -37,11 +37,11 @@ jobs:
           mkdir -p "$THEOS/toolchain"
           curl -fLsS --retry 3 https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C "$THEOS/toolchain"
           test -x "$THEOS/toolchain/linux/iphone/bin/clang"
-      - name: Install iOS 9.3 SDK (iOS 7 deployment target)
+      - name: Install iOS 10.3 SDK (iOS 7 deployment target)
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/theos-sdks"
-          git -C "$RUNNER_TEMP/theos-sdks" sparse-checkout set iPhoneOS9.3.sdk
-          cp -R "$RUNNER_TEMP/theos-sdks/iPhoneOS9.3.sdk" "$THEOS/sdks/"
+          git -C "$RUNNER_TEMP/theos-sdks" sparse-checkout set iPhoneOS10.3.sdk
+          cp -R "$RUNNER_TEMP/theos-sdks/iPhoneOS10.3.sdk" "$THEOS/sdks/"
       - name: Build iOS 7 arm64 IPA
         id: build
         shell: bash

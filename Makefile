@@ -1,4 +1,4 @@
-TARGET := iphone:clang:9.3:7.0
+TARGET := iphone:clang:10.3:7.0
 ARCHS := arm64
 THEOS_PACKAGE_FORMAT := ipa
 
