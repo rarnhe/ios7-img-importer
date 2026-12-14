@@ -1,8 +1,0 @@
-Package: com.rarnhe.usbphotoimporter
-Name: USB Photo Importer
-Version: 1.0.0
-Architecture: iphoneos-arm
-Description: Import mounted USB PNG/JPEG directories into iOS 7 photo albums
-Maintainer: rarnhe
-Author: rarnhe
-Section: Applications

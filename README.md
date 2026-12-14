@@ -4,7 +4,7 @@
 
 ## 构建
 
-使用 Theos、arm64、iOS 9.3 SDK 和 **最低 iOS 7.0**：`make clean package FINALPACKAGE=1`。生成 `packages/*.ipa`，GitHub Actions 在 macOS runner 进行真正编译，并运行 `scripts/test.py --require-ipa` 检查产物。禁止使用 iOS 15+ rootless 方案。IPA 在越狱 iOS 7 安装可能需要兼容的签名/安装环境。
+使用 Theos、arm64、iOS 9.3 SDK 和 **最低 iOS 7.0**：`make clean package FINALPACKAGE=1`。生成 `packages/*.ipa`，GitHub Actions 在 Linux runner 通过 Theos 进行真正的 iOS 交叉编译，并运行 `scripts/test.py --require-ipa` 检查产物。禁止使用 iOS 15+ rootless 方案。IPA 在越狱 iOS 7 安装可能需要兼容的签名/安装环境。
 
 ## USB 挂载目录
 
