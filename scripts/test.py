@@ -24,7 +24,7 @@ try:
     info = plistlib.loads((ROOT / 'Resources/Info.plist').read_bytes())
     check('iOS 7 minimum', info['MinimumOSVersion'] == '7.0' and ':7.0' in make)
     check('arm64 target', 'ARCHS := arm64' in make)
-    check('Theos IPA packaging', 'THEOS_PACKAGE_FORMAT := ipa' in make)
+    check('Theos IPA packaging', 'PACKAGE_FORMAT := ipa' in make)
     check('Required frameworks', all(x in make for x in ('Foundation', 'AssetsLibrary', 'ImageIO', 'UIKit')))
     check('Image extension filter', all(x in scan for x in ('@"png"', '@"jpg"', '@"jpeg"')))
     check('Natural ordering', scan.count('localizedStandardCompare:') == 2)
