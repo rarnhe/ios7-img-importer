@@ -1,0 +1,63 @@
+name: iOS 7 Theos IPA dual-track verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  static-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static regression tests (always writes report)
+        run: python3 scripts/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-test-report
+          path: test_report.md
+
+  build-ipa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Install Linux iOS cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rsync fakeroot libtinfo6 xz-utils zip
+          mkdir -p "$THEOS/toolchain"
+          curl -fLsS --retry 3 https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C "$THEOS/toolchain"
+          test -x "$THEOS/toolchain/linux/iphone/bin/clang"
+      - name: Install iOS 10.3 SDK (iOS 7 deployment target)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/theos-sdks"
+          git -C "$RUNNER_TEMP/theos-sdks" sparse-checkout set iPhoneOS10.3.sdk
+          cp -R "$RUNNER_TEMP/theos-sdks/iPhoneOS10.3.sdk" "$THEOS/sdks/"
+      - name: Build iOS 7 arm64 IPA
+        id: build
+        shell: bash
+        run: |
+          set -o pipefail
+          make clean package FINALPACKAGE=1 2>&1 | tee build.log
+          test -n "$(find packages -name '*.ipa' -print -quit)"
+      - name: Re-run tests and verify IPA ZIP
+        if: always()
+        run: python3 scripts/test.py --build-log build.log --require-ipa
+      - name: Upload IPA, log and independent test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa-and-build-report
+          path: |
+            packages/*.ipa
+            test_report.md
+            build.log
