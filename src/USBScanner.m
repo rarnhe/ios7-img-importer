@@ -4,8 +4,11 @@
 @implementation USBScanner
 + (NSArray *)candidateRoots {
     NSMutableArray *roots = [NSMutableArray array];
-    NSString *override = [[[NSProcessInfo processInfo] environment] objectForKey:@"USB_IMPORT_ROOT"];
-    if ([override length]) [roots addObject:override];
+    // Use a plain text override in the app's writable sandbox (editable using iFile).
+    NSString *config = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/USBRoot.txt"];
+    NSString *custom = [NSString stringWithContentsOfFile:config encoding:NSUTF8StringEncoding error:NULL];
+    custom = [custom stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if ([custom hasPrefix:@"/"]) [roots addObject:custom];
     [roots addObjectsFromArray:@[@"/var/mnt/mount1", @"/private/var/mnt/mount1",
                                  @"/var/mnt/USB", @"/mnt/USB", @"/Volumes/USB"]];
     return roots;
@@ -49,14 +52,17 @@
     return images;
 }
 + (BOOL)isValidImageAtPath:(NSString *)path {
-    NSURL *url = [NSURL fileURLWithPath:path];
-    CGImageSourceRef source = CGImageSourceCreateWithURL((CFURLRef)url, NULL);
+    CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], NULL);
     if (!source) return NO;
     BOOL valid = CGImageSourceGetCount(source) > 0;
     if (valid) {
-        CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, NULL);
-        valid = image != NULL;
-        if (image) CGImageRelease(image);
+        // Decode a tiny thumbnail instead of a full-size page (iPad Air 1 has 1 GB RAM).
+        NSDictionary *options = @{(id)kCGImageSourceCreateThumbnailFromImageAlways:@YES,
+                                  (id)kCGImageSourceThumbnailMaxPixelSize:@16,
+                                  (id)kCGImageSourceShouldCache:@NO};
+        CGImageRef thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, (__bridge CFDictionaryRef)options);
+        valid = thumbnail != NULL;
+        if (thumbnail) CGImageRelease(thumbnail);
     }
     CFRelease(source);
     return valid;
