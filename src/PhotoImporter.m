@@ -56,7 +56,8 @@
     }];
 }
 - (void)createAlbum:(NSString *)name {
-    [self.library addAssetsGroupAlbumWithName:name resultBlock:^(ALAssetsGroup *group) {
+    ALAssetsLibrary *library = self.library;
+    [library addAssetsGroupAlbumWithName:name resultBlock:^(ALAssetsGroup *group) {
         if (!group) { self.failed = self.images.count; [self finishFolder]; return; }
         self.album = group;
         [self importNextImage];
