@@ -1,0 +1,11 @@
+# Xcode / Theos / generated artifacts
+xcuserdata/
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
+.theos/
+obj/
+packages/
+build.log
+.DS_Store
