@@ -28,7 +28,7 @@ try:
     check('Required frameworks', all(x in make for x in ('Foundation', 'AssetsLibrary', 'ImageIO', 'UIKit')))
     check('Image extension filter', all(x in scan for x in ('@"png"', '@"jpg"', '@"jpeg"')))
     check('Natural ordering', scan.count('localizedStandardCompare:') == 2)
-    check('ImageIO validation', 'CGImageSourceCreateWithURL' in scan and 'CGImageSourceCreateImageAtIndex' in scan)
+    check('ImageIO validation', 'CGImageSourceCreateWithURL' in scan and 'CGImageSourceCreateThumbnailAtIndex' in scan)
     check('Only first-level directories', 'contentsOfDirectoryAtPath:root' in scan)
     check('Reuse matching albums', 'enumerateGroupsWithTypes:ALAssetsGroupAlbum' in imp)
     check('Create matching albums', 'addAssetsGroupAlbumWithName:' in imp)
